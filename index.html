@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>LM Micro · Simulador de micrômetro</title>
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="LM Micro">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LM Micro">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Simulador grátis de micrômetro: gire o tambor, use a lupa e treine a leitura em milímetro e polegada.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#0b1118;--card:#111b27;--line:#22364b;--txt:#e8eef5;--mut:#8aa0b5;--azul:#3aa0ff;--lar:#ff8a1f;--ver:#2fd36b;--verm:#ff4d4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tabs button{flex:1;padding:10px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--azul);color:#04121f;border-color:var(--azul)}
+.cv{display:block;width:100%;border-radius:14px;border:1px solid var(--line);background:#0e151e;touch-action:pan-y}
+.zc{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0}
+.zc button{width:38px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:800;font-size:18px;line-height:1;padding:0}
+.zc span{min-width:74px;text-align:center}
+.lab{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px;margin:10px 2px 4px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:6px;align-items:center;margin:8px 0}
+.row button,.btn{padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;font-size:14px;flex:1;min-width:0}
+.btn.pri{background:var(--ver);color:#03170b;border-color:var(--ver)}
+input[type=range]{width:100%;accent-color:var(--azul);height:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.step{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.step:last-child{border:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;transform:translateY(1px)}
+.big{font-size:30px;font-weight:800;text-align:center;margin:4px 0}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.opts button{padding:16px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-weight:800;font-size:17px}
+.opts button.ok{border-color:var(--ver);background:#0f2a1a}
+.opts button.no{border-color:var(--verm);background:#2a1212}
+.hint{color:var(--mut);font-size:13px;line-height:1.4}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+.hide{display:none}
+#inst{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;color:var(--mut)}
+#inst span{flex:1}
+#inst button{padding:10px 14px;border-radius:10px;border:0;background:var(--ver);color:#03170b;font-weight:800;font-size:14px}
+.brand{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.brand img{width:52px;height:52px;border-radius:12px}
+.ranges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+.ranges button{padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;font-size:13px}
+.ranges button.on{background:var(--lar);color:#1d0d00;border-color:var(--lar)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="icons/icon-192.png" alt="LM Micro" width="52" height="52"><h1 style="margin:0">LM Micro</h1></div>
+  <h1 style="font-size:16px;color:var(--mut);font-weight:600;margin:0 0 2px">Simulador de micrômetro</h1>
+  <p class="sub">Gire o tambor, use a lupa e aprenda a ler em 3 passos. Feche sempre com a catraca: 3 a 5 cliques.</p>
+
+  <div id="inst" class="hide"><span id="instTxt"></span><button id="instBtn" class="hide">Instalar</button></div>
+
+  <div class="tabs" id="unitTabs"><button data-u="mm" class="on">Milímetro (0,01)</button><button data-u="in">Polegada (0,001)</button></div>
+  <div class="tabs" id="modeTabs"><button data-m="exp" class="on">Explorar</button><button data-m="tre">Treinar</button></div>
+
+  <div class="lab" style="margin:4px 2px"><span>Micrômetro (faixa)</span><span id="rgl"></span></div>
+  <div class="ranges" id="ranges"></div>
+
+  <canvas id="main" class="cv"></canvas>
+  <div id="ctrls"><div class="row"><input type="range" id="sl" min="0" max="2500" value="738" aria-label="Girar o tambor"></div>
+  <div class="row">
+    <button id="m1">−1</button><button id="m05">−0,5</button><button id="m01">−0,01</button>
+    <button id="p01">+0,01</button><button id="p05">+0,5</button><button id="p1">+1</button>
+  </div></div>
+
+  <div class="lab"><span>Lupa</span><span class="zc"><button id="zm" aria-label="Diminuir zoom">−</button><span id="zl">zoom 1,5×</span><button id="zp" aria-label="Aumentar zoom">+</button></span></div>
+  <canvas id="lupa" class="cv"></canvas>
+
+  <p class="hint" id="tip">Cada toque no tambor (na lupa ou no desenho) gira 1 centésimo: embaixo gira pra baixo e a medida AUMENTA; em cima gira pra cima e a medida DIMINUI. Segure para girar direto. Deslizar o dedo rola a página e não gira. Para chegar perto da medida, use a barra.</p>
+  <div id="expBox" class="card">
+    <div class="lab" style="margin-top:0"><span>Leitura</span><span id="rdTot" style="color:var(--txt);font-size:15px"></span></div>
+    <div id="steps"></div>
+  </div>
+
+  <div id="treBox" class="card hide">
+    <div class="lab" style="margin-top:0"><span>Treino</span><span id="score">0 / 0</span></div>
+    <div class="big" id="q">Quanto está marcando?</div>
+    <div class="opts" id="opts"></div>
+    <div id="fb" class="hint" style="margin-top:10px"></div>
+    <div class="row"><button class="btn pri hide" id="next">Próxima leitura</button></div>
+  </div>
+
+  <p class="foot">Simulador grátis do @le_marcuss · dica de CNC toda semana</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var st={unit:'mm',idx:0,mode:'exp',S:738,disp:738,vel:0,moving:false,z:1.5,reveal:true,target:null,ok:0,tot:0,answered:false};
+var WX=140,ARM=480,RW=300,YC=150,EDGE_LEN=130;
+function cfg(){return st.unit==='mm'?{res:.01,max:2500,M:50,k:12,rng:25}:{res:.001,max:1000,M:25,k:300,rng:1}}
+function val(S){return S*cfg().res}
+function loU(){return st.idx*cfg().max}
+function loTxt(){var c=cfg(),lo=st.idx*c.rng;return st.unit==='mm'?lo+' mm':lo+' pol'}
+function fmt(S){var c=cfg(),T=(loU()+S)*c.res;return st.unit==='mm'?T.toFixed(2).replace('.',',')+' mm':T.toFixed(3).replace('.',',')+' pol'}
+function parts(S){
+  if(st.unit==='mm'){var m=Math.floor(S/100),rem=S%100,h=rem>=50?1:0,n=rem%50;return {a:m,b:h,n:n}}
+  var a=Math.floor(S/100),rem=S%100,b=Math.floor(rem/25),n=rem%25;return {a:a,b:b,n:n}
+}
+function kUnit(){return cfg().k}
+function edgeX(S){return ARM+val(S)*kUnit()}
+
+/* ---------- desenho ---------- */
+function cylH(c,x1,x2,y,r,tone){
+  var g=c.createLinearGradient(0,y-r,0,y+r),t=tone||0;
+  g.addColorStop(0,'#3d4652');g.addColorStop(.18,'#aab4c0');g.addColorStop(.42,'#f4f7fa');g.addColorStop(.62,'#b9c3cf');g.addColorStop(1,'#39414c');
+  c.fillStyle=g;c.fillRect(x1,y-r,x2-x1,2*r);
+  if(t){c.fillStyle='rgba(0,0,0,'+t+')';c.fillRect(x1,y-r,x2-x1,2*r)}
+}
+function draw(c,w,h,cam,hl){
+  var dpr=window.devicePixelRatio||1,s=cam.s;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var bgG=c.createRadialGradient(w/2,h*.4,10,w/2,h*.5,Math.max(w,h));bgG.addColorStop(0,'#16212e');bgG.addColorStop(1,'#080c12');
+  c.fillStyle=bgG;c.fillRect(0,0,w,h);
+  c.setTransform(dpr*s,0,0,dpr*s,dpr*(w/2-cam.cx*s),dpr*(h/2-cam.cy*s));
+  var cf=cfg(),D=st.disp,xe=edgeX(D),k=cf.k,p=parts(Math.round(D)),E=st.idx*100,cB=280-E/2;
+  // armação em arco
+  c.lineJoin='round';c.lineCap='round';
+  c.beginPath();c.moveTo(100-E,214);c.lineTo(100-E,76);c.quadraticCurveTo(100-E,30,146-E,30);c.lineTo(414,30);c.quadraticCurveTo(460,30,460,76);c.lineTo(460,214);
+  c.strokeStyle='#1d2c3f';c.lineWidth=44;c.stroke();c.strokeStyle='#2c4560';c.lineWidth=36;c.stroke();c.strokeStyle='#4f7396';c.lineWidth=7;c.save();c.translate(-5,-5);c.stroke();c.restore();
+  c.fillStyle='#d6dde5';c.font='bold 13px system-ui';c.textAlign='center';var lo0=st.idx*cf.rng;c.fillText(lo0+' – '+(lo0+cf.rng)+(st.unit==='mm'?' mm':' pol'),cB,62);
+  c.font='11px system-ui';c.fillStyle='#8fa3b8';c.fillText(st.unit==='mm'?'0,01 mm':'0,001 pol',cB,80);
+  if(st.idx>0){c.save();c.lineCap='butt';c.strokeStyle='#0e151e';c.lineWidth=7;[cB+38,cB+52].forEach(function(x){c.beginPath();c.moveTo(x+8,6);c.lineTo(x-8,54);c.stroke()});c.restore();c.fillStyle='#ffb25a';c.font='bold 12px system-ui';c.textAlign='center';c.fillText('+ '+(st.idx*cf.rng)+(st.unit==='mm'?' mm':' pol'),cB+45,100)}
+  var xf=WX+val(D)*k;
+  // batente (fixo) e fuso (móvel)
+  cylH(c,120-E,WX-E,YC,15);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(WX-E-2,YC-15,2,30);if(E>0){c.strokeStyle='rgba(255,178,90,.8)';c.fillStyle='rgba(255,178,90,.9)';c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(WX-E,YC+30);c.lineTo(xf,YC+30);c.stroke();c.setLineDash([]);c.font='bold 11px system-ui';c.textAlign='center';c.fillText('faixa + leitura',(WX-E+xf)/2,YC+46)}
+  cylH(c,xf,440,YC,10);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(xf,YC-10,2,20);
+  // bainha (luva) e régua
+  cylH(c,ARM,ARM+RW+70,YC,40);
+  c.fillStyle='#fff';
+  // linha de referência
+  c.strokeStyle='#10161d';c.lineWidth=1.8;c.beginPath();c.moveTo(ARM,YC);c.lineTo(xe,YC);c.stroke();
+  c.textAlign='center';c.fillStyle='#0d131a';c.font='bold 12px system-ui';
+  if(st.unit==='mm'){
+    for(var m=0;m<=25;m++){var x=ARM+m*k;if(x>xe+.6)break;c.lineWidth=m%5===0?1.8:1.3;c.beginPath();c.moveTo(x,YC);c.lineTo(x,YC-(m%5===0?24:14));c.stroke();if(m%5===0)c.fillText(m,x,YC-27)}
+    for(var q=0;q<25;q++){var x2=ARM+(q+.5)*k;if(x2>xe+.6)break;c.lineWidth=1.3;c.beginPath();c.moveTo(x2,YC);c.lineTo(x2,YC+12);c.stroke()}
+  }else{
+    for(var j=0;j<=40;j++){var xj=ARM+j*7.5;if(xj>xe+.6)break;var lg=j%4===0;c.lineWidth=lg?1.8:1.2;c.beginPath();c.moveTo(xj,YC);c.lineTo(xj,YC-(lg?24:13));c.stroke();if(lg&&j>0&&j<40)c.fillText(j/4,xj,YC-27)}
+  }
+  // tambor
+  var th=c.createLinearGradient(0,YC-50,0,YC+50);th.addColorStop(0,'#3d4652');th.addColorStop(.18,'#aab4c0');th.addColorStop(.42,'#f4f7fa');th.addColorStop(.62,'#b9c3cf');th.addColorStop(1,'#39414c');
+  c.fillStyle=th;c.beginPath();c.moveTo(xe,YC-40);c.lineTo(xe+16,YC-50);c.lineTo(xe+EDGE_LEN,YC-50);c.lineTo(xe+EDGE_LEN,YC+50);c.lineTo(xe+16,YC+50);c.lineTo(xe,YC+40);c.closePath();c.fill();
+  c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;c.stroke();
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(xe+64,YC-50,EDGE_LEN-64,100);
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.2;for(var kx=xe+68;kx<xe+EDGE_LEN-2;kx+=7){c.beginPath();c.moveTo(kx,YC-48);c.lineTo(kx,YC+48);c.stroke()}
+  // catraca
+  cylH(c,xe+EDGE_LEN,xe+EDGE_LEN+16,YC,38,.15);cylH(c,xe+EDGE_LEN+16,xe+EDGE_LEN+58,YC,30,.25);
+  // graduações do tambor (50 ou 25 linhas), a de número n fica na linha de referência
+  var M=cf.M;
+  for(var i=0;i<M;i++){
+    var ph=2*Math.PI*(D-i)/M,cs=Math.cos(ph);if(cs<.12)continue;
+    if(Math.abs(st.vel)>.4){var bl=Math.min(.45,Math.abs(st.vel)*.06);[-1,1].forEach(function(g){var y2=YC+44*Math.sin(ph+g*bl);c.strokeStyle='rgba(10,14,20,'+(.22*cs)+')';c.lineWidth=2.6;c.beginPath();c.moveTo(xe+1.5,y2);c.lineTo(xe+22,y2);c.stroke()})}
+    var yy=YC+44*Math.sin(ph),five=(i%5===0);
+    c.strokeStyle='rgba(10,14,20,'+(.35+.65*cs)+')';c.lineWidth=five?1.8:1.2;
+    c.beginPath();c.moveTo(xe+1.5,yy);c.lineTo(xe+(five?30:20),yy);c.stroke();
+    if(five){c.save();c.translate(xe+43,yy);c.scale(1,Math.max(.35,cs));c.fillStyle='rgba(10,14,20,'+(.4+.6*cs)+')';c.font='bold 12px system-ui';c.textAlign='left';c.textBaseline='middle';c.fillText(i,0,0);c.restore()}
+  }
+  if(cam.hint&&st.mode==='exp'){c.fillStyle='rgba(255,255,255,.55)';c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('▲',xe+92,YC-34);c.fillText('▼',xe+92,YC+34);c.textBaseline='alphabetic'}
+  // destaques dos 3 passos
+  if(hl&&!st.moving){
+    var lw=2.2;c.lineWidth=lw;
+    if(st.unit==='mm'){
+      var xa=ARM+p.a*k;c.strokeStyle='#3aa0ff';c.fillStyle='rgba(58,160,255,.22)';c.beginPath();c.rect(xa-3,YC-30,6,30);c.fill();c.stroke();
+      if(p.b){var xh=ARM+(p.a+.5)*k;c.strokeStyle='#ff8a1f';c.fillStyle='rgba(255,138,31,.25)';c.beginPath();c.rect(xh-3,YC,6,17);c.fill();c.stroke()}
+    }else{
+      var xa2=ARM+p.a*30;c.strokeStyle='#3aa0ff';c.fillStyle='rgba(58,160,255,.22)';c.beginPath();c.rect(xa2-3,YC-30,6,30);c.fill();c.stroke();
+      if(p.b){var xh2=ARM+(p.a*4+p.b)*7.5;c.strokeStyle='#ff8a1f';c.fillStyle='rgba(255,138,31,.25)';c.beginPath();c.rect(xh2-3,YC-30,6,30);c.fill();c.stroke()}
+    }
+    c.strokeStyle='#2fd36b';c.fillStyle='rgba(47,211,107,.22)';c.beginPath();c.rect(xe+1,YC-3.5,36,7);c.fill();c.stroke();
+    c.fillStyle='#2fd36b';c.textAlign='left';c.font='bold 13px system-ui';c.textBaseline='middle';c.fillText('◄ '+p.n,xe+66,YC+1);c.textBaseline='alphabetic';
+  }
+}
+var mc=document.getElementById('main'),lc=document.getElementById('lupa');
+function sizeCanvas(cv,ratio){var w=cv.clientWidth,dpr=window.devicePixelRatio||1,h=Math.round(w*ratio),W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.height=h+'px'}return {w:w,h:h}}
+var mSize,lSize;
+function mcam(){var E=st.idx*100;return {s:mSize.w/(960+E),cx:520-E/2,cy:130}}
+function render(){
+  mSize=sizeCanvas(mc,260/960);lSize=sizeCanvas(lc,.72);
+  var mctx=mc.getContext('2d'),lctx=lc.getContext('2d');
+  var mcm=mcam(),sM=mcm.s;draw(mctx,mSize.w,mSize.h,mcm,false);
+  // retângulo da lupa na vista geral
+  var xe=edgeX(st.disp),vw=260/st.z;mctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  var rx=(xe+16-vw/2-mcm.cx)*sM+mSize.w/2,rw=vw*sM,rh=vw*.72*sM,ry=(150-mcm.cy)*sM+mSize.h/2-rh/2;
+  mctx.strokeStyle='#ff8a1f';mctx.lineWidth=2;mctx.setLineDash([6,4]);mctx.strokeRect(rx,ry,rw,rh);mctx.setLineDash([]);
+  var sL=lSize.w/vw;draw(lctx,lSize.w,lSize.h,{s:sL,cx:xe+16,cy:YC,hint:true},st.reveal);
+  document.getElementById('zl').textContent='zoom '+st.z.toFixed(1).replace('.',',')+'×';
+  updateInfo();
+}
+function updateInfo(){
+  var p=parts(st.S),R=fmt(st.S),box=document.getElementById('steps'),h=st.idx>0?step('#cbd5e1','0. Faixa do micrômetro (some)','<b>+ '+loTxt()+'</b>'):'',pre=st.idx>0?loTxt().replace(' mm','').replace(' pol','')+' + ':'';
+  if(st.mode==='exp'){
+    if(st.unit==='mm'){
+      var dm=(p.n/100).toFixed(2).replace('.',',');
+      h+=step('var(--azul)','1. Bainha: último milímetro inteiro','<b>'+p.a+' mm</b>')+
+         step('var(--lar)','2. Meia linha (abaixo)',p.b?'<b>aparece: +0,5 mm</b>':'não aparece: <b>+0</b>')+
+         step('var(--ver)','3. Tambor: linha na referência','<b>'+p.n+' × 0,01 = '+dm+' mm</b>');
+      document.getElementById('rdTot').textContent=pre+p.a+' + '+(p.b?'0,5':'0')+' + '+dm+' = '+R;
+    }else{
+      var d3=(p.n/1000).toFixed(3).replace('.',',');
+      h+=step('var(--azul)','1. Número na bainha (décimos)','<b>'+p.a+' × 0,100 = '+(p.a/10).toFixed(3).replace('.',',')+'</b>')+
+         step('var(--lar)','2. Linhas depois do número (0,025 cada)','<b>'+p.b+' × 0,025 = '+(p.b*.025).toFixed(3).replace('.',',')+'</b>')+
+         step('var(--ver)','3. Tambor: linha na referência','<b>'+p.n+' × 0,001 = '+d3+'</b>');
+      document.getElementById('rdTot').textContent=R;
+    }
+    box.innerHTML=h;
+  }
+}
+function step(col,t,v){return '<div class="step"><span class="dot" style="background:'+col+'"></span><span style="flex:1">'+t+'</span><span>'+v+'</span></div>'}
+
+/* ---------- controles ---------- */
+var animOn=false;
+function tick(){var d=st.S-st.disp;if(Math.abs(d)<.02){st.disp=st.S;st.moving=false;st.vel=0;animOn=false;render();return}
+  var stp=d*.3;if(Math.abs(stp)<.2)stp=d>0?Math.min(.2,d):Math.max(-.2,d);st.vel=stp;st.disp+=stp;st.moving=true;render();setTimeout(tick,16)}
+function setS(S,anim){var c=cfg();S=Math.max(0,Math.min(c.max,Math.round(S)));st.S=S;document.getElementById('sl').value=S;
+  if(anim){if(!animOn){animOn=true;setTimeout(tick,0)}}else{st.disp=S;st.moving=false;st.vel=0;render()}}
+function bump(d){setS(st.S+d,true)}
+var big=function(){return st.unit==='mm'?100:100},half=function(){return st.unit==='mm'?50:25};
+document.getElementById('sl').addEventListener('input',function(e){setS(+e.target.value,false)});
+document.getElementById('m1').onclick=function(){bump(-big())};document.getElementById('p1').onclick=function(){bump(big())};
+document.getElementById('m05').onclick=function(){bump(-half())};document.getElementById('p05').onclick=function(){bump(half())};
+document.getElementById('m01').onclick=function(){bump(-1)};document.getElementById('p01').onclick=function(){bump(1)};
+function setZ(z){st.z=Math.max(1,Math.min(5,Math.round(z*2)/2));render()}
+document.getElementById('zm').onclick=function(){setZ(st.z-.5)};document.getElementById('zp').onclick=function(){setZ(st.z+.5)};
+// toque no tambor: embaixo gira pra baixo (leitura diminui), em cima gira pro outro lado; segurar = giro contínuo
+var tap=null;
+function hitThimble(cv,e,cam){var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,wx=cam.cx+(px-r.width/2)/cam.s,wy=cam.cy+(py-r.height/2)/cam.s,xe=edgeX(st.disp);
+  if(wx>=xe&&wx<=xe+EDGE_LEN+4&&Math.abs(wy-YC)<=52)return {dy:wy-YC};return null}
+function pressCancel(){if(tap){clearTimeout(tap.t);clearInterval(tap.iv);tap=null}}
+function pressStart(e,dy){if(st.mode!=='exp')return;pressCancel();var dir=dy>0?1:-1;tap={x:e.clientX,y:e.clientY,dir:dir,rep:false};
+  tap.t=setTimeout(function(){if(!tap)return;tap.rep=true;setS(st.S+tap.dir,true);tap.iv=setInterval(function(){setS(st.S+dir,true)},80)},380)}
+function pressEnd(){if(tap&&!tap.rep)setS(st.S+tap.dir,true);pressCancel()}   // toque curto = 1 centésimo
+window.addEventListener('pointermove',function(e){if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)pressCancel()});   // arrastou: é rolagem, não gira
+window.addEventListener('pointerup',pressEnd);window.addEventListener('pointercancel',pressCancel);
+lc.addEventListener('pointerdown',function(e){var h=hitThimble(lc,e,{s:lSize.w/(260/st.z),cx:edgeX(st.disp)+16,cy:YC});if(h)pressStart(e,h.dy)});
+// arrastar o tambor na vista geral
+var drag=null;
+mc.addEventListener('pointerdown',function(e){var h=hitThimble(mc,e,mcam());if(h){pressStart(e,h.dy);return}drag={x:e.clientX,S:st.S};mc.setPointerCapture(e.pointerId)});
+mc.addEventListener('pointermove',function(e){if(!drag)return;var dxw=(e.clientX-drag.x)/mcam().s;setS(drag.S+dxw/kUnit()/cfg().res,false)});
+mc.addEventListener('pointerup',function(){drag=null});mc.addEventListener('pointercancel',function(){drag=null});
+
+document.getElementById('unitTabs').addEventListener('click',function(e){var u=e.target.dataset.u;if(!u||u===st.unit)return;
+  st.unit=u;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.u===u)});
+  var c=cfg(),sl=document.getElementById('sl');sl.max=c.max;
+  [['m01',u==='mm'?'−0,01':'−0,001'],['p01',u==='mm'?'+0,01':'+0,001'],['m05',u==='mm'?'−0,5':'−0,025'],['p05',u==='mm'?'+0,5':'+0,025'],['m1',u==='mm'?'−1':'−0,1'],['p1',u==='mm'?'+1':'+0,1']].forEach(function(a){document.getElementById(a[0]).textContent=a[1]});
+  st.idx=0;buildRanges();st.S=u==='mm'?738:375;st.disp=st.S;st.moving=false;st.vel=0;sl.value=st.S;if(st.mode==='tre')novo();else render()});
+document.getElementById('modeTabs').addEventListener('click',function(e){var m=e.target.dataset.m;if(!m||m===st.mode)return;
+  st.mode=m;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.m===m)});
+  document.getElementById('ctrls').classList.toggle('hide',m!=='exp');document.getElementById('expBox').classList.toggle('hide',m!=='exp');document.getElementById('treBox').classList.toggle('hide',m!=='tre');document.getElementById('tip').classList.toggle('hide',m!=='exp');
+  if(m==='tre')novo();else{st.reveal=true;render()}});
+
+/* ---------- treino ---------- */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function novo(){
+  var c=cfg(),S;
+  if(st.unit==='mm')S=rnd(110,2480);else S=rnd(60,960);
+  if(S%(st.unit==='mm'?50:25)===0)S+=rnd(3,17);
+  st.target=S;st.answered=false;st.reveal=false;setS(S,true);
+  var step=st.unit==='mm'?[50,100,10]:[25,100,10],cand=[S+step[0],S-step[0],S+step[1],S-step[1],S+step[2],S-step[2]].filter(function(v){return v>=0&&v<=c.max&&v!==S});
+  var wrong=[],first=cand.filter(function(v){return Math.abs(v-S)===step[0]});
+  if(st.idx>0)wrong.push(S-loU());                       // esqueceu de somar a faixa do micrômetro
+  if(first.length)wrong.push(first[rnd(0,first.length-1)]);   // erro da meia linha
+  while(wrong.length<2){var v=cand[rnd(0,cand.length-1)];if(wrong.indexOf(v)<0)wrong.push(v)}
+  var all=[S].concat(wrong.slice(0,2)).sort(function(){return Math.random()-.5}),box=document.getElementById('opts');box.innerHTML='';
+  all.forEach(function(v,i){var b=document.createElement('button');b.textContent='ABC'[i]+') '+fmt(v).replace(' mm','').replace(' pol','');b.dataset.v=v;b.onclick=function(){resp(b,v)};box.appendChild(b)});
+  document.getElementById('fb').textContent=st.idx>0?'Micrômetro de '+loTxt()+' a '+(st.idx*c.rng+c.rng)+(st.unit==='mm'?' mm':' pol')+': não esqueça de somar a faixa.':'Olhe a bainha, a meia linha e o tambor. Use a lupa.';
+  document.getElementById('next').classList.add('hide');render();
+}
+function resp(b,v){
+  if(st.answered)return;st.answered=true;st.tot++;var okk=(v===st.target);if(okk)st.ok++;
+  [].forEach.call(document.getElementById('opts').children,function(x){if(+x.dataset.v===st.target)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  var p=parts(st.target),fb=document.getElementById('fb');
+  fb.innerHTML=(okk?'<b style="color:var(--ver)">Acertou!</b> ':'<b style="color:var(--verm)">Quase.</b> ')+(st.unit==='mm'?
+    (st.idx>0?'Faixa '+loTxt()+' + ':'')+'bainha '+p.a+' mm + '+(p.b?'meia linha 0,5':'sem meia linha')+' + tambor '+p.n+' × 0,01 = <b>'+fmt(st.target)+'</b>':
+    (st.idx>0?'Faixa '+loTxt()+' + ':'')+'número '+p.a+' ('+(p.a/10).toFixed(1).replace('.',',')+') + '+p.b+' × 0,025 + tambor '+p.n+' × 0,001 = <b>'+fmt(st.target)+'</b>');
+  document.getElementById('score').textContent=st.ok+' / '+st.tot;document.getElementById('next').classList.remove('hide');st.reveal=true;render();
+}
+document.getElementById('next').onclick=novo;
+function buildRanges(){var c=cfg(),box=document.getElementById('ranges');box.innerHTML='';
+  for(var i=0;i<6;i++){(function(i){var b=document.createElement('button'),lo=i*c.rng;b.textContent=lo+' – '+(lo+c.rng)+(st.unit==='mm'?' mm':' pol');if(i===st.idx)b.className='on';
+    b.onclick=function(){st.idx=i;[].forEach.call(box.children,function(x,k){x.classList.toggle('on',k===i)});if(st.mode==='tre')novo();else render()};box.appendChild(b)})(i)}
+  document.getElementById('rgl').textContent=st.unit==='mm'?'6 tamanhos':'6 tamanhos'}
+buildRanges();
+window.addEventListener('resize',render);
+render();
+window.__st=st;
+})();
+</script>
+<script>
+(function(){
+  var def=null,box=document.getElementById('inst'),btn=document.getElementById('instBtn'),txt=document.getElementById('instTxt');
+  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(standalone)return;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def=e;txt.textContent='Instale no celular: abre em tela cheia e funciona sem internet.';btn.classList.remove('hide');box.classList.remove('hide')});
+  btn.onclick=function(){if(!def)return;def.prompt();def.userChoice.then(function(){def=null;box.classList.add('hide')})};
+  window.addEventListener('appinstalled',function(){box.classList.add('hide')});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){txt.textContent='Para instalar no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".';box.classList.remove('hide')}
+})();
+</script>
+</body>
+</html>
