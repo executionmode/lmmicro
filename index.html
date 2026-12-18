@@ -54,6 +54,16 @@ input[type=range]{width:100%;accent-color:var(--azul);height:34px}
 .ranges button{padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;font-size:13px}
 .ranges button.on{background:var(--lar);color:#1d0d00;border-color:var(--lar)}
 </style>
+<script>
+/* Aberto dentro do Instagram (botao do direct): pula sozinho para o Chrome (Android) ou Safari (iPhone), uma vez por visita. */
+(function(){try{var ua=navigator.userAgent;
+if(!/Instagram|FBAN|FBAV|FB_IAB|Threads|Barcelona|TikTok|musical_ly/i.test(ua))return;
+if(sessionStorage.getItem("saiu-insta"))return;sessionStorage.setItem("saiu-insta","1");
+var t=location.host+location.pathname;
+if(/Android/i.test(ua))location.href="intent://"+t+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://"+t)+";end";
+else if(/iPhone|iPad|iPod/.test(ua))location.href="x-safari-https://"+t;
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
