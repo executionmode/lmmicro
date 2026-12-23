@@ -1,5 +1,5 @@
 /* LM Micro: modo offline. Página nova = rede primeiro; o resto = cache primeiro. Mude CACHE ao publicar. */
-const CACHE = 'lmmicro-v2';
+const CACHE = 'lmmicro-v3';
 const ARQ = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
